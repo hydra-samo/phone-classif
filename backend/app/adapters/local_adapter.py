@@ -60,7 +60,24 @@ class LocalAdapter:
         return rows
 
     def packages(self, kind='all'):
-        return []  # MVP4: integrate with Android PackageManager/Shizuku on-device
+        # On-device Termux: try cmd/pm via shizuku rish if available, else limited.
+        cmds = []
+        flag = {'user': '-3', 'system': '-s'}.get(kind, '')
+        base = f"pm list packages {flag}".strip()
+        for prefix in [[], ['rish', '-c'], ['sh', '/sdcard/Android/data/moe.shizuku.privileged.api/start.sh', '-c']]:
+            try:
+                import subprocess, shlex
+                if prefix and prefix[0] == 'rish':
+                    p = subprocess.run(['rish', '-c', base], capture_output=True, text=True, timeout=20)
+                elif prefix:
+                    continue
+                else:
+                    p = subprocess.run(base.split(), capture_output=True, text=True, timeout=20)
+                if p.returncode == 0 and 'package:' in p.stdout:
+                    return sorted([l.split(':',1)[1].strip() for l in p.stdout.splitlines() if l.startswith('package:')])
+            except Exception:
+                pass
+        return []  # no package manager access in this environment
 
     def usage_stats(self):
         return ''
