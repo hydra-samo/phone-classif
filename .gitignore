@@ -7,3 +7,9 @@ data/
 .DS_Store
 vite.config.ts.timestamp-*
 frontend/tsconfig.tsbuildinfo
+
+keystore.properties
+keystore/*.jks
+keystore/*.keystore
+*.jks
+*.keystore
