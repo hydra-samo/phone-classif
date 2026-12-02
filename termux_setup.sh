@@ -4,7 +4,7 @@ set -euo pipefail
 # Run inside Termux on your Android phone.
 
 pkg update -y || true
-pkg install -y python git nodejs-lts || pkg install -y python git nodejs
+pkg install -y python git nodejs-lts rust binutils clang make pkg-config || pkg install -y python git nodejs rust binutils clang make pkg-config
 
 REPO_URL="${REPO_URL:-https://github.com/hydra-samo/phone-classif.git}"
 APP_DIR="$HOME/phone-classif"
@@ -22,7 +22,9 @@ npm run build
 cd "$APP_DIR/backend"
 if [ ! -d .venv ]; then python -m venv .venv; fi
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install --upgrade pip setuptools wheel
+# Use Termux-friendly deps (pydantic v1, no Rust/maturin build)
+pip install -r requirements-termux.txt
 
 export PCC_ADAPTER=local
 export PCC_SCAN_ROOT=/storage/emulated/0
